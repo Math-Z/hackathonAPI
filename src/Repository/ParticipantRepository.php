@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Repository;
+
+use App\Entity\Participant;
+use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\Persistence\ManagerRegistry;
+
+/**
+ * @extends ServiceEntityRepository<Participant>
+ */
+class ParticipantRepository extends ServiceEntityRepository
+{
+    public function __construct(ManagerRegistry $registry)
+    {
+        parent::__construct($registry, Participant::class);
+    }
+
+    public function findAllPaginated(int $page = 1, int $size = 20): array {
+        $qb = $this->createQueryBuilder('p')
+            ->setFirstResult(($page - 1) * $size)
+            ->setMaxResults($size);
+        $items = $qb->getQuery()->getResult();
+    $total = (int) $this->createQueryBuilder('p')
+        ->select('COUNT(p.id)')
+        ->getQuery()->getSingleScalarResult();
+    return ['items' => $items, 'total' => $total];
+}
+
+    //    /**
+    //     * @return Participant[] Returns an array of Participant objects
+    //     */
+    //    public function findByExampleField($value): array
+    //    {
+    //        return $this->createQueryBuilder('p')
+    //            ->andWhere('p.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->orderBy('p.id', 'ASC')
+    //            ->setMaxResults(10)
+    //            ->getQuery()
+    //            ->getResult()
+    //        ;
+    //    }
+
+    //    public function findOneBySomeField($value): ?Participant
+    //    {
+    //        return $this->createQueryBuilder('p')
+    //            ->andWhere('p.exampleField = :val')
+    //            ->setParameter('val', $value)
+    //            ->getQuery()
+    //            ->getOneOrNullResult()
+    //        ;
+    //    }
+}
